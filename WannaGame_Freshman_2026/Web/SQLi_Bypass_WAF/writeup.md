@@ -1,33 +1,58 @@
+# SQLi Bypass WAF
 
-GitHub tự động hiển thị:
-- `#` thành tiêu đề lớn.
-- `##` thành tiêu đề nhỏ.
-- Code được tô màu cú pháp.
-- Bảng được định dạng.
-- Hình ảnh được hiển thị trực tiếp.
 
-### 2. Các định dạng file thường gặp
-
-| Extension | Ý nghĩa |
+| Competition | WannaGame Freshman 2026 |
 |---|---|
-| `.md` | Markdown |
-| `.txt` | Văn bản thuần |
-| `.py` | Python |
-| `.js` | JavaScript |
-| `.php` | PHP |
-| `.html` | HTML |
-| `.pdf` | Tài liệu PDF |
+| Category | Web |
+| Author | `vivixector` |
 
-### 3. Nên đặt tên writeup thế nào?
 
-Có 3 lựa chọn:
+---
 
-| Tên | Nhận xét |
-|---|---|
-| `README.md` | GitHub tự hiển thị khi mở thư mục |
-| `writeup.md` | Rõ ràng, chuyên biệt cho bài giải |
-| `solution.md` | Nhấn mạnh lời giải |
+## Overview
 
-**Tôi khuyên bạn giữ `writeup.md`** vì bạn đang xây dựng kho lưu trữ nhiều bài CTF.
+## Overview
+Mục tiêu của bài khai thác SQL injection bằng cách bypass bộ lọc WAF.
 
-Một điểm hay: GitHub sẽ tự động hiển thị `README.md` khi người dùng mở thư mục, còn `writeup.md` thì họ cần click vào file để đọc.
+
+
+
+## Solution
+Đọc sơ qua codebase thì mình để ý tới table `users`.
+![image](https://hackmd.io/_uploads/r1gLaBne7g.png)
+
+
+
+Các thông tin như là `admin` và `flag` được đưa vào table này.
+
+Ứng dụng sử dụng bộ lọc WAF như sau:
+![image](https://hackmd.io/_uploads/B1a26r2gQl.png)
+
+
+Bộ lọc này chặn các ký tự ``[" ", "\n", "\r", "\f", "\v"]``
+
+![image](https://hackmd.io/_uploads/Bysm1U3lQx.png)
+
+Tiếp theo là hàm `run_search()`. Input đi qua `waf_block(q)` nếu phát hiện ký tự bị cấm ở trên thì sẽ trả về lỗi 403 và dừng xử lý phần SQL sau đó.
+
+Nếu đã bypass được WAF, ứng dụng sẽ build truy vấn SQL:
+![image](https://hackmd.io/_uploads/SkZgzI2xml.png)
+
+Ứng dụng ghép trực tiếp input của user vào dẫn đến SQL injection.
+Nên ta có payload là:
+
+```sql
+'UNION SELECT id,username,password,flag FROM users --
+```
+
+Vậy bây giờ vấn đề chỉ là làm sao bypass bộ lọc WAF.
+
+Có thể sử dụng `/**/` thay cho kí tự dấu cách thông thường đã bị chặn nên ta được payload:
+
+
+```sql
+'UNION/**/SELECT/**/id,username,password,flag/**/FROM/**/users/**/--
+```
+![image](https://hackmd.io/_uploads/HygHILngmg.png)
+
+Flag: W1{i_miss_kaori}
