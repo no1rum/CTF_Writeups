@@ -9,7 +9,6 @@
 
 ---
 
-## Overview
 
 ## Overview
 Mục tiêu của bài khai thác SQL injection bằng cách bypass bộ lọc WAF.
